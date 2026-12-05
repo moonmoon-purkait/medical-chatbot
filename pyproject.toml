@@ -1,0 +1,65 @@
+[project]
+name = "medical-chatbot"
+version = "0.1.0"
+description = "A simple medical Q&A chatbot built with RAG, LangChain, FAISS and Streamlit."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "faiss-cpu>=1.16",
+    "langchain-core>=1.9",
+    "langchain-community>=0.4",
+    "langchain-google-genai>=4.5",
+    "langchain-huggingface>=1.3",
+    "langchain-text-splitters>=1.2",
+    "pypdf>=7.2",
+    "python-dotenv>=1.2",
+    "sentence-transformers>=6.3",
+    "streamlit>=1.68",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
+]
+
+[project.scripts]
+# uv run medibot-ingest   -> build the FAISS index from PDFs in data/raw
+# uv run medibot-chat     -> ask questions in the terminal
+medibot-ingest = "medical_chatbot.ingestion:main"
+medibot-chat = "medical_chatbot.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/medical_chatbot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E", "F",   # pycodestyle errors, pyflakes 
+    "I",        # import sorting
+    "B",        # likely bugs
+    "UP",       # modern Python syntax
+    "D",        # docstring checks
+]
+ignore = ["D203", "D213"]  
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"      
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]          
+
+[tool.ty.environment]
+python-version = "3.11"
